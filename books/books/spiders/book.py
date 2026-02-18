@@ -7,6 +7,7 @@ class BookSpider(scrapy.Spider):
     allowed_domains = ["books.toscrape.com"]
     start_urls = ["https://books.toscrape.com/"]
 
+
     def parse(self, response):
         for book in response.css("article.product_pod"):
             item = BooksItem()
@@ -15,8 +16,12 @@ class BookSpider(scrapy.Spider):
             item["price"] = book.css(".price_color::text").get()
             yield item
 
-        #handling pagination
         next_page = response.css("li.next > a::attr(href)").get()
         if next_page:
             next_page_url = response.urljoin(next_page)
+            self.logger.info(
+                f"Navigating to next page with URL {next_page_url}."
+            )
             yield scrapy.Request(url=next_page_url, callback=self.parse)
+
+#
